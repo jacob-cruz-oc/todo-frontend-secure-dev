@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Todo List Add</title>
+  <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+
+<body>
+  <script>
+    var token = localStorage.getItem("token");
+    if (token == null || token == "null") {
+      window.location.assign("todo-login.html");
+    }
+
+    helloMessage();
+
+    function helloMessage() {
+      var xmlhttp = new XMLHttpRequest();
+      xmlhttp.onreadystatechange = function () {
+        if (this.readyState === 4 && this.status === 200) {
+          var user = JSON.parse(this.responseText).user;
+          document.getElementById("user-message").innerHTML =
+            "Hi, " + user.firstName + " " + user.lastName +
+            " (<a href='todo-login.html' onclick='logout()'>Logout</a>)";
+        } else if (this.readyState === 4) {
+          console.log("Error " + this.statusText);
+          console.log("incoming Text " + this.responseText);
+        }
+      };
+      xmlhttp.open("GET", "/todoapi/users", true);
+      xmlhttp.setRequestHeader("Authorization", "Bearer " + token);
+      xmlhttp.send();
+    }
+
+    function logout() {
+      localStorage.setItem("token", null);
+    }
+
+    function submitForm(e) {
+      e.preventDefault();
+      var name = document.getElementById("name").value;
+      var data = JSON.stringify({
+        name: name,
+      });
+
+      var xmlhttp = new XMLHttpRequest();
+      xmlhttp.onreadystatechange = function () {
+        if (this.readyState === 4) {
+          if (this.status === 406) {
+            var message = JSON.parse(this.responseText);
+            // $(".error").html("*");
+            var errorElements = document.getElementsByClassName("error");
+            for (var j = 0; j < errorElements.length; j++)
+              errorElements[j].innerHTML = "*";
+            for (var i = 0; i < message.length; i++) {
+              document.getElementById(
+                message[i].attributeName + "Err"
+              ).innerHTML = message[i].message;
+              console.log(
+                "Error " + message[i].attributeName + " " + message[i].message
+              );
+            }
+            document.getElementById("page-message").innterHTML =
+              "Fix errors and click Save";
+          } else if (this.status === 200 || this.status == 201 | this.status == 203) {
+            console.log("Post Succesful");
+            document.getElementById("page-message").innerHTML =
+              "Record Added";
+            window.location.assign("todo-lists.html");
+          } else {
+            document.getElementById("page-message").innerHTML =
+              "Error:" + this.statusText;
+            // console.log(errorThrown);
+            console.log("error " + this.statusText);
+            console.log("incoming Text " + this.responseText);
+          }
+        }
+      };
+      xmlhttp.open("POST", "/todoapi/lists", true);
+      xmlhttp.setRequestHeader("Content-type", "application/json");
+      xmlhttp.setRequestHeader("Authorization", "Bearer " + localStorage.getItem("token"));
+      xmlhttp.send(data);
+    }
+  </script>
+
+  <h2>Todo List Add</h2>
+  <p id="debug"></p>
+  <div class="block-center">
+    <p id="user-message"></p>
+    <p><span id="page-message">Enter fields and click Save</span></p>
+    <p><span class="error-head">* required field.</span></p>
+    <form id="studentForm" onsubmit="submitForm(event)">
+      Name: <input type="text" id="name" />
+      <span id="nameErr" class="error">* </span>
+      <br /><br />
+      <input type="submit" name="submit" value="Save" />
+    </form>
+    <form action="todo-lists.html" method="get">
+      <button type="submit">Cancel</button>
+    </form>
+  </div>
+</body>
+
+</html>

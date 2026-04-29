@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <link rel="stylesheet" type="text/css" href="style.css" />
+  </head>
+  <body>
+    <script>
+      function submitForm(e) {
+        e.preventDefault();
+        username = document.getElementById("username").value;
+        password = document.getElementById("password").value;
+        var authStr = "Basic " + btoa(username + ":" + password);
+
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+          if (this.readyState === 4) {
+            if (this.status === 406) {
+              var message = JSON.parse(this.responseText);
+              // $(".error").html("*");
+              var errorElements = document.getElementsByClassName("error");
+              for (var j = 0; j < errorElements.length; j++)
+                errorElements[j].innerHTML = "*";
+              for (var i = 0; i < message.length; i++) {
+                document.getElementById(
+                  message[i].attributeName + "Err"
+                ).innerHTML = message[i].message;
+                console.log(
+                  "Error " + message[i].attributeName + " " + message[i].message
+                );
+              }
+              document.getElementById("page-message").innterHTML =
+                "Fix errors and click Save";
+            } else if (this.status === 200 || this.status == 201 | this.status == 203) {
+              console.log("Login Successful");
+              document.getElementById("page-message").innerHTML =
+                "Login Successful";
+              localStorage.setItem("token", JSON.parse(this.responseText).token);
+              window.location.assign("todo-lists.html");
+            } else {
+              document.getElementById("page-message").innerHTML =
+                "Error:" + this.statusText;
+              // console.log(errorThrown);
+              console.log("error " + this.statusText);
+              console.log("incoming Text " + this.responseText);
+            }
+          }
+        };
+        xmlhttp.open("POST", "/todoapi/users/login", true);
+        xmlhttp.setRequestHeader("Authorization", authStr);
+        xmlhttp.send();
+      }
+    </script>
+
+    <h2>Login</h2>
+    <p id="debug"></p>
+    <div class="block-center">
+      <p><span id="page-message">Enter fields and click Save</span></p>
+      <p><span class="error-head">* required field.</span></p>
+      <form id="studentForm" onsubmit="submitForm(event)">
+        Username: <input type="text" id="username" />
+        <span id="usernameErr" class="error">* </span>
+        <br /><br />
+        Password: <input type="password" id="password" />
+        <span id="passwordErr" class="error">* </span>
+        <br /><br />
+      </form>
+    </div>      
+    <div class="block-center">
+      <button onclick="submitForm(event)">Login</button>
+    </div>
+    <div class="block-center">
+      <a href="todo-user-add.html">Click to add new user</a>
+    </div>
+  </body>
+</html>

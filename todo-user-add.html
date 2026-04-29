@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>User Add</title>
+    <link rel="stylesheet" type="text/css" href="style.css" />
+  </head>
+  <body>
+    <script>
+      function submitForm(e) {
+        e.preventDefault();
+        var firstName = document.getElementById("first-name").value;
+        var lastName = document.getElementById("last-name").value;
+        var username = document.getElementById("username").value;
+        var password = document.getElementById("password").value;
+        var data = JSON.stringify({
+          firstName: firstName,
+          lastName: lastName,
+          username: username,
+          password: password
+        });
+
+        var xmlhttp = new XMLHttpRequest();
+        xmlhttp.onreadystatechange = function () {
+          if (this.readyState === 4) {
+            if (this.status === 406) {
+              var message = JSON.parse(this.responseText);
+              // $(".error").html("*");
+              var errorElements = document.getElementsByClassName("error");
+              for (var j = 0; j < errorElements.length; j++)
+                errorElements[j].innerHTML = "*";
+              for (var i = 0; i < message.length; i++) {
+                document.getElementById(
+                  message[i].attributeName + "Err"
+                ).innerHTML = message[i].message;
+                console.log(
+                  "Error " + message[i].attributeName + " " + message[i].message
+                );
+              }
+              document.getElementById("page-message").innterHTML =
+                "Fix errors and click Save";
+            } else if (this.status === 200 || this.status == 201 | this.status == 203) {
+              console.log("Post Succesful");
+              document.getElementById("page-message").innerHTML =
+                "User Added";
+              window.location.assign("todo-lists.html");
+            } else {
+              document.getElementById("page-message").innerHTML =
+                "Error:" + this.statusText;
+              // console.log(errorThrown);
+              console.log("error " + this.statusText);
+              console.log("incoming Text " + this.responseText);
+            }
+          }
+        };
+        xmlhttp.open("POST", "/todoapi/users", true);
+        xmlhttp.setRequestHeader("Content-type", "application/json");
+        xmlhttp.send(data);
+      }
+    </script>
+
+    <h2>User Add</h2>
+    <p id="debug"></p>
+    <div class="block-center">
+      <p><span id="page-message">Enter fields and click Save</span></p>
+      <p><span class="error-head">* required field.</span></p>
+      <form id="studentForm" onsubmit="submitForm(event)">
+        First Name: <input type="text" id="first-name" />
+        <span id="firstNameErr" class="error">* </span>
+        <br /><br />
+        Last Name: <input type="text" id="last-name" />
+        <span id="lastNameErr" class="error">* </span>
+        <br /><br />
+        Username: <input type="text" id="username" />
+        <span id="usernameErr" class="error">* </span>
+        <br /><br />
+        Password: <input type="password" id="password" />
+        <span id="passwordErr" class="error">* </span>
+        <br /><br />
+        <input type="submit" name="submit" value="Save" />
+      </form>
+      <form action="todo-lists.html" method="get">
+        <button type="submit">Cancel</button>
+      </form>
+    </div>
+  </body>
+</html>
